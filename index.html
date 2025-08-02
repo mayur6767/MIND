@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mind Game: Psychological Profile</title>
+    <!-- Use Tailwind CSS for modern, responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #111827; /* Dark background */
+            color: #E5E7EB; /* Light text */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .container {
+            width: 100%;
+            max-width: 3xl;
+            background: #1F2937; /* Dark card background */
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+            text-align: center;
+        }
+        .btn {
+            background: linear-gradient(to right, #3B82F6, #60A5FA);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.4);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px 0 rgba(59, 130, 246, 0.6);
+        }
+        .option-btn {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border-radius: 0.75rem;
+            background-color: #374151; /* Darker option background */
+            text-align: left;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+        .option-btn:hover {
+            background-color: #4B5563;
+            transform: scale(1.02);
+        }
+        .option-btn.selected {
+            background-color: #10B981; /* Green color for selected */
+            color: #FFFFFF;
+            border: 2px solid #065F46;
+        }
+        .note {
+            background-color: #FCD34D;
+            color: #1F2937;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border-left: 5px solid #D97706;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <!-- Main Container -->
+    <div class="container max-w-4xl p-8 shadow-xl">
+
+        <!-- Start Page -->
+        <div id="start-page" class="flex flex-col items-center justify-center h-full">
+            <h1 class="text-4xl md:text-5xl font-bold mb-6 text-white leading-tight">Are you ready to play a mind game?</h1>
+            <p class="text-lg text-gray-400 mb-8 max-w-lg">
+                This is a journey into your own thoughts. There are no right or wrong answers, only reflections of your inner self.
+            </p>
+            <button id="start-ready-btn" class="btn text-xl md:text-2xl font-bold">Yes, I am ready</button>
+        </div>
+
+        <!-- Instruction Page -->
+        <div id="instruction-page" class="hidden flex-col items-center justify-center h-full">
+            <h2 class="text-3xl md:text-4xl font-bold mb-6 text-white">Important Note</h2>
+            <div class="note text-left">
+                <p class="font-bold text-lg mb-2">Before you begin:</p>
+                <p>Your journey is unique. The final report is a reflection of your choices. For a record of your psychological profile, please <span class="font-bold">take a screenshot of your result</span> at the end.</p>
+            </div>
+            <p class="text-lg text-gray-400 mb-8">
+                The game begins now.
+            </p>
+            <button id="start-game-btn" class="btn text-xl md:text-2xl font-bold">Start</button>
+        </div>
+
+        <!-- Question Page -->
+        <div id="question-page" class="hidden text-left">
+            <div class="mb-4">
+                <h3 id="question-count" class="text-sm font-semibold text-gray-400">Question 1 of 21</h3>
+                <h2 id="question-text" class="text-2xl md:text-3xl font-bold text-white leading-snug"></h2>
+            </div>
+            <div id="options-container" class="space-y-3 mt-8">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+            <div class="mt-8 flex justify-between items-center">
+                <div id="timer-display" class="text-lg font-semibold text-gray-400">Time: 0s</div>
+                <button id="next-btn" class="btn px-8 text-lg hidden" disabled>Next</button>
+            </div>
+        </div>
+
+        <!-- Result Page -->
+        <div id="result-page" class="hidden flex-col items-center">
+            <h2 class="text-4xl md:text-5xl font-bold text-white mb-8">Your Profile</h2>
+            <div class="w-full bg-gray-800 p-8 rounded-2xl shadow-lg">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-300">Average Thinking Time:</h3>
+                        <p id="avg-thinking-time" class="text-3xl font-bold text-blue-400 mt-2">--s</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-300">Emotional Balance:</h3>
+                        <p id="emotional-balance" class="text-3xl font-bold text-blue-400 mt-2">--</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-300">Drive & Motivation:</h3>
+                        <p id="drive-motivation" class="text-3xl font-bold text-blue-400 mt-2">--</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-300">Adaptability:</h3>
+                        <p id="adaptability" class="text-3xl font-bold text-blue-400 mt-2">--</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-300">Social Interplay:</h3>
+                        <p id="social-interplay" class="text-3xl font-bold text-blue-400 mt-2">--</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-300">Self-Perception:</h3>
+                        <p id="self-perception" class="text-3xl font-bold text-blue-400 mt-2">--</p>
+                    </div>
+                </div>
+                <div class="mt-8">
+                    <h3 class="text-2xl font-bold text-white mb-4">A Summary of Your Traits:</h3>
+                    <div id="poetic-reflection" class="text-lg text-gray-300 leading-relaxed italic text-left">
+                        <!-- Poetic result text will be inserted here as a bulleted list -->
+                    </div>
+                </div>
+            </div>
+            <div class="mt-8 text-sm text-gray-500">
+                <p>Remember to take a screenshot of your result!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Game Data and State ---
+            const questions = [
+                {
+                    question: "When faced with a challenging task, what drives your persistence the most?",
+                    options: [
+                        { text: "The need to prove myself", value: "motivation_prove" },
+                        { text: "The fear of failure", value: "motivation_fear" },
+                        { text: "Genuine curiosity", value: "motivation_curiosity" },
+                        { text: "External rewards", value: "motivation_rewards" }
+                    ]
+                },
+                {
+                    question: "You notice a mistake in a group project. How do you respond?",
+                    options: [
+                        { text: "Point it out directly", value: "social_direct" },
+                        { text: "Fix it silently", value: "social_silent" },
+                        { text: "Wait to see if someone else does", value: "social_wait" },
+                        { text: "Mention it casually later", value: "social_casual" }
+                    ]
+                },
+                {
+                    question: "What's your initial reaction when someone criticizes your work?",
+                    options: [
+                        { text: "Defend it", value: "perception_defend" },
+                        { text: "Feel hurt", value: "perception_hurt" },
+                        { text: "Reflect calmly", value: "perception_reflect" },
+                        { text: "Ignore them", value: "perception_ignore" }
+                    ]
+                },
+                {
+                    question: "In high-pressure situations, how do you typically behave?",
+                    options: [
+                        { text: "Take control", value: "pressure_control" },
+                        { text: "Step back", value: "pressure_back" },
+                        { text: "Follow instructions", value: "pressure_follow" },
+                        { text: "Seek help", value: "pressure_help" }
+                    ]
+                },
+                {
+                    question: "When given an open-ended task, you tend to...",
+                    options: [
+                        { text: "Create a plan immediately", value: "task_plan" },
+                        { text: "Start and figure it out", value: "task_start" },
+                        { text: "Overthink options", value: "task_overthink" },
+                        { text: "Wait for structure", value: "task_wait" }
+                    ]
+                },
+                {
+                    question: "Your response to unexpected change is usually...",
+                    options: [
+                        { text: "Adapt quickly", value: "change_adapt" },
+                        { text: "Feel uneasy", value: "change_uneasy" },
+                        { text: "Look for the benefit", value: "change_benefit" },
+                        { text: "Resist it at first", value: "change_resist" }
+                    ]
+                },
+                {
+                    question: "How do you usually interpret others' silence?",
+                    options: [
+                        { text: "Disapproval", value: "silence_disapproval" },
+                        { text: "Deep thought", value: "silence_thought" },
+                        { text: "Indifference", value: "silence_indifference" },
+                        { text: "Confusion", value: "silence_confusion" }
+                    ]
+                },
+                {
+                    question: "What motivates you most in a team setting?",
+                    options: [
+                        { text: "Shared success", value: "team_shared" },
+                        { text: "Recognition", value: "team_recognition" },
+                        { text: "Competition", value: "team_competition" },
+                        { text: "Belonging", value: "team_belonging" }
+                    ]
+                },
+                {
+                    question: "How do you deal with a repeated personal failure?",
+                    options: [
+                        { text: "Analyze deeply", value: "failure_analyze" },
+                        { text: "Move on", value: "failure_moveon" },
+                        { text: "Try a new approach", value: "failure_new" },
+                        { text: "Blame circumstances", value: "failure_blame" }
+                    ]
+                },
+                {
+                    question: "When working with others, what's your hidden fear?",
+                    options: [
+                        { text: "Being judged", value: "fear_judged" },
+                        { text: "Not contributing enough", value: "fear_notenough" },
+                        { text: "Being left out", value: "fear_leftout" },
+                        { text: "Taking too much control", value: "fear_control" }
+                    ]
+                },
+                {
+                    question: "If someone close betrays your trust, what's your internal response?",
+                    options: [
+                        { text: "Anger", value: "betrayal_anger" },
+                        { text: "Sadness", value: "betrayal_sadness" },
+                        { text: "Disbelief", value: "betrayal_disbelief" },
+                        { text: "Strategic distance", value: "betrayal_distance" }
+                    ]
+                },
+                {
+                    question: "Your reaction to a compliment you feel you don't deserve?",
+                    options: [
+                        { text: "Smile awkwardly", value: "compliment_awkward" },
+                        { text: "Reject it", value: "compliment_reject" },
+                        { text: "Accept it politely", value: "compliment_accept" },
+                        { text: "Feel guilty", value: "compliment_guilty" }
+                    ]
+                },
+                {
+                    question: "How do you handle long-term goals mentally?",
+                    options: [
+                        { text: "Visualize success", value: "goals_visualize" },
+                        { text: "Break into steps", value: "goals_steps" },
+                        { text: "Doubt consistency", value: "goals_doubt" },
+                        { text: "Lose motivation at times", value: "goals_lose" }
+                    ]
+                },
+                {
+                    question: "How do you usually perceive your mistakes?",
+                    options: [
+                        { text: "Lessons", value: "mistakes_lessons" },
+                        { text: "Embarrassments", value: "mistakes_embarrassments" },
+                        { text: "Setbacks", value: "mistakes_setbacks" },
+                        { text: "Irrelevant", value: "mistakes_irrelevant" }
+                    ]
+                },
+                {
+                    question: "In conflicts, what's your default role?",
+                    options: [
+                        { text: "Mediator", value: "conflict_mediator" },
+                        { text: "Fighter", value: "conflict_fighter" },
+                        { text: "Silent observer", value: "conflict_observer" },
+                        { text: "Withdrawer", value: "conflict_withdrawer" }
+                    ]
+                },
+                {
+                    question: "What's your underlying reason for helping others?",
+                    options: [
+                        { text: "Moral duty", value: "help_duty" },
+                        { text: "Emotional satisfaction", value: "help_satisfaction" },
+                        { text: "Expectation", value: "help_expectation" },
+                        { text: "Image", value: "help_image" }
+                    ]
+                },
+                {
+                    question: "How do you emotionally prepare for a big decision?",
+                    options: [
+                        { text: "Sleep on it", value: "decision_sleep" },
+                        { text: "Consult others", value: "decision_consult" },
+                        { text: "Trust instincts", value: "decision_instincts" },
+                        { text: "Delay it", value: "decision_delay" }
+                    ]
+                },
+                {
+                    question: "You feel most uncomfortable when...",
+                    options: [
+                        { text: "You're watched", value: "uncomfortable_watched" },
+                        { text: "You're wrong", value: "uncomfortable_wrong" },
+                        { text: "You're ignored", value: "uncomfortable_ignored" },
+                        { text: "You disappoint", value: "uncomfortable_disappoint" }
+                    ]
+                },
+                {
+                    question: "When someone overtakes you in success, what do you feel first?",
+                    options: [
+                        { text: "Motivation", value: "success_motivation" },
+                        { text: "Jealousy", value: "success_jealousy" },
+                        { text: "Respect", value: "success_respect" },
+                        { text: "Insecurity", value: "success_insecurity" }
+                    ]
+                },
+                {
+                    question: "What do you secretly wish people knew about you?",
+                    options: [
+                        { text: "Your struggles", value: "wish_struggles" },
+                        { text: "Your talents", value: "wish_talents" },
+                        { text: "Your loyalty", value: "wish_loyalty" },
+                        { text: "Your thoughts", value: "wish_thoughts" }
+                    ]
+                },
+                {
+                    question: "You achieve something big. What thought creeps in next?",
+                    options: [
+                        { text: "'Do I deserve this?'", value: "achieve_deserve" },
+                        { text: "'What's next?'", value: "achieve_next" },
+                        { text: "'I must stay humble'", value: "achieve_humble" },
+                        { text: "'Everyone will expect more'", value: "achieve_expect" }
+                    ]
+                }
+            ];
+
+            const state = {
+                currentQuestionIndex: 0,
+                answers: [],
+                timer: 0,
+                timerInterval: null
+            };
+
+            // --- DOM Elements ---
+            const startPage = document.getElementById('start-page');
+            const instructionPage = document.getElementById('instruction-page');
+            const questionPage = document.getElementById('question-page');
+            const resultPage = document.getElementById('result-page');
+
+            const startReadyBtn = document.getElementById('start-ready-btn');
+            const startGameBtn = document.getElementById('start-game-btn');
+            const questionCount = document.getElementById('question-count');
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const nextBtn = document.getElementById('next-btn');
+            const timerDisplay = document.getElementById('timer-display');
+
+            // --- Functions ---
+            
+            // Starts the timer for the current question
+            function startTimer() {
+                state.timer = 0;
+                timerDisplay.textContent = `Time: ${state.timer}s`;
+                state.timerInterval = setInterval(() => {
+                    state.timer++;
+                    timerDisplay.textContent = `Time: ${state.timer}s`;
+                }, 1000);
+            }
+
+            // Stops the timer and records the time
+            function stopTimer() {
+                clearInterval(state.timerInterval);
+                state.answers[state.answers.length - 1].timeTaken = state.timer;
+            }
+
+            // Renders the current question and its options
+            function renderQuestion() {
+                if (state.currentQuestionIndex < questions.length) {
+                    const currentQ = questions[state.currentQuestionIndex];
+                    questionCount.textContent = `Question ${state.currentQuestionIndex + 1} of 21`;
+                    questionText.textContent = currentQ.question;
+                    optionsContainer.innerHTML = '';
+                    currentQ.options.forEach(option => {
+                        const optionButton = document.createElement('button');
+                        optionButton.textContent = option.text;
+                        optionButton.dataset.value = option.value;
+                        optionButton.className = 'option-btn font-semibold text-lg';
+                        optionButton.onclick = () => handleAnswer(optionButton);
+                        optionsContainer.appendChild(optionButton);
+                    });
+                    nextBtn.classList.add('hidden');
+                    nextBtn.disabled = true;
+                    startTimer();
+                } else {
+                    showResultPage();
+                }
+            }
+
+            // Handles the user's answer selection
+            function handleAnswer(selectedOption) {
+                // Clear any previously selected option
+                const allOptions = optionsContainer.querySelectorAll('.option-btn');
+                allOptions.forEach(btn => {
+                    btn.classList.remove('selected');
+                    btn.disabled = true; // Disable all options after one is selected
+                });
+
+                // Highlight the selected option
+                selectedOption.classList.add('selected');
+
+                // Record the answer
+                state.answers.push({
+                    questionIndex: state.currentQuestionIndex,
+                    answerValue: selectedOption.dataset.value,
+                    timeTaken: 0 // Will be updated by stopTimer()
+                });
+
+                stopTimer();
+                nextBtn.classList.remove('hidden');
+                nextBtn.disabled = false;
+            }
+
+            // Moves to the next question
+            function nextQuestion() {
+                state.currentQuestionIndex++;
+                if (state.currentQuestionIndex < questions.length) {
+                    renderQuestion();
+                } else {
+                    showResultPage();
+                }
+            }
+
+            // Analyzes the results and shows the final report page
+            function showResultPage() {
+                questionPage.classList.add('hidden');
+                resultPage.classList.remove('hidden');
+
+                // Calculate total time and average
+                const totalTime = state.answers.reduce((acc, curr) => acc + curr.timeTaken, 0);
+                const avgTime = Math.round(totalTime / state.answers.length);
+                document.getElementById('avg-thinking-time').textContent = `${avgTime}s`;
+
+                // Simple scoring logic based on answer values
+                const scores = {
+                    motivation: 0,
+                    social: 0,
+                    perception: 0,
+                    adaptability: 0,
+                    conflict: 0,
+                    fear: 0
+                };
+                
+                const scoreValues = {
+                    motivation_curiosity: 2, motivation_prove: 1, motivation_fear: -1, motivation_rewards: 0,
+                    social_silent: 2, social_direct: 0, social_casual: 1, social_wait: -1,
+                    perception_reflect: 2, perception_defend: 0, perception_hurt: -1, perception_ignore: 1,
+                    change_adapt: 2, change_benefit: 1, change_uneasy: 0, change_resist: -1,
+                    conflict_mediator: 2, conflict_observer: 1, conflict_fighter: -1, conflict_withdrawer: 0,
+                    fear_notenough: -1, fear_judged: 0, fear_leftout: -1, fear_control: 1,
+                    help_satisfaction: 2, help_duty: 1, help_image: -1, help_expectation: 0,
+                    success_respect: 2, success_motivation: 1, success_jealousy: -1, success_insecurity: 0
+                };
+
+                state.answers.forEach(answer => {
+                    const prefix = answer.answerValue.split('_')[0];
+                    if (scores.hasOwnProperty(prefix)) {
+                        scores[prefix] += scoreValues[answer.answerValue] || 0;
+                    }
+                });
+
+                // Generate a concise, bulleted report based on the scores and average time
+                const getBulletedReport = () => {
+                    const reportBullets = [];
+                    const avgTimeScore = (avgTime < 15) ? "fast" : (avgTime < 30) ? "moderate" : "slow";
+
+                    // Emotional Balance
+                    if (scores.perception > 1 && scores.fear > 0) {
+                        document.getElementById('emotional-balance').textContent = "Calmly Centered";
+                        reportBullets.push("You possess a calm and centered disposition.");
+                    } else if (scores.perception < 0 || scores.fear < -1) {
+                        document.getElementById('emotional-balance').textContent = "Vulnerable";
+                        reportBullets.push("You are highly sensitive to emotional tides.");
+                    } else {
+                        document.getElementById('emotional-balance').textContent = "Reflective";
+                        reportBullets.push("You are reflective and introspective in your emotional state.");
+                    }
+
+                    // Drive & Motivation
+                    if (scores.motivation > 2) {
+                        document.getElementById('drive-motivation').textContent = "Curiosity-Driven";
+                        reportBullets.push("You are driven by genuine curiosity and a desire for knowledge.");
+                    } else if (scores.motivation < 1) {
+                        document.getElementById('drive-motivation').textContent = "Externally Focused";
+                        reportBullets.push("Your motivation is often tied to external validation.");
+                    } else {
+                        document.getElementById('drive-motivation').textContent = "Self-Motivated";
+                        reportBullets.push("You possess a strong inner drive and self-motivation.");
+                    }
+
+                    // Adaptability
+                    if (scores.adaptability > 1) {
+                        document.getElementById('adaptability').textContent = "Fluid & Resourceful";
+                        reportBullets.push("You are fluid and resourceful when faced with change.");
+                    } else if (scores.adaptability < 0) {
+                        document.getElementById('adaptability').textContent = "Guarded";
+                        reportBullets.push("You prefer order and are cautious about unexpected change.");
+                    } else {
+                        document.getElementById('adaptability').textContent = "Cautious Explorer";
+                        reportBullets.push("You are a cautious and thoughtful explorer of new paths.");
+                    }
+
+                    // Social Interplay
+                    if (scores.social > 1) {
+                        document.getElementById('social-interplay').textContent = "Quiet Contributor";
+                        reportBullets.push("You are a quiet, supportive contributor in group settings.");
+                    } else {
+                        document.getElementById('social-interplay').textContent = "Direct & Proactive";
+                        reportBullets.push("You are direct and proactive in social and team situations.");
+                    }
+
+                    // Self-Perception
+                    if (scores.perception > 1) {
+                        document.getElementById('self-perception').textContent = "Self-Assured";
+                        reportBullets.push("You view mistakes as lessons for future growth.");
+                    } else {
+                        document.getElementById('self-perception').textContent = "Struggling Observer";
+                        reportBullets.push("You are highly self-aware and introspective about your past.");
+                    }
+
+                    // Final reflection based on thinking speed
+                    if (avgTimeScore === "fast") {
+                        reportBullets.push("Your thinking speed is swift and intuitive.");
+                    } else if (avgTimeScore === "moderate") {
+                        reportBullets.push("Your thinking pace is deliberate and thoughtful.");
+                    } else {
+                        reportBullets.push("You are a patient and deep processor of information.");
+                    }
+
+                    // Build the bulleted list
+                    const ul = document.createElement('ul');
+                    ul.className = "list-disc list-inside text-left";
+                    reportBullets.forEach(bullet => {
+                        const li = document.createElement('li');
+                        li.textContent = bullet;
+                        ul.appendChild(li);
+                    });
+                    
+                    document.getElementById('poetic-reflection').innerHTML = ''; // Clear previous content
+                    document.getElementById('poetic-reflection').appendChild(ul);
+                };
+
+                getBulletedReport();
+            }
+
+            // --- Event Listeners ---
+            startReadyBtn.addEventListener('click', () => {
+                startPage.classList.add('hidden');
+                instructionPage.classList.remove('hidden');
+            });
+
+            startGameBtn.addEventListener('click', () => {
+                instructionPage.classList.add('hidden');
+                questionPage.classList.remove('hidden');
+                renderQuestion();
+            });
+
+            nextBtn.addEventListener('click', nextQuestion);
+        });
+    </script>
+</body>
+</html>
